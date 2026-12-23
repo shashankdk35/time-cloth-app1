@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#009fe3" />
+  <title>Time Cloth — Doraemon Gadget</title>
+  <style>
+    :root {
+      --sky-top: #d9f3ff;
+      --sky-bottom: #fff9eb;
+      --card-bg: #ffffff;
+      --ink: #1e2a3b;
+      --muted: #607089;
+      --dora-blue: #009fe3;
+      --dora-blue-dark: #0077b3;
+      --dora-red: #e63946;
+      --dora-red-dark: #b91c2b;
+      --dora-yellow: #ffd13b;
+      --dora-yellow-dark: #d9a000;
+      --cond-broken: #b91c1c;
+      --cond-broken-bg: #fee2e2;
+      --cond-old: #a16207;
+      --cond-old-bg: #fef3c7;
+      --cond-good: #0369a1;
+      --cond-good-bg: #e0f2fe;
+      --cond-new: #047857;
+      --cond-new-bg: #d1fae5;
+      --shadow-soft: 0 14px 34px rgba(15, 52, 96, 0.12);
+      --radius-lg: 28px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", Arial, sans-serif;
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.85) 0 80px, transparent 81px),
+        radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.72) 0 58px, transparent 59px),
+        radial-gradient(circle at 20% 88%, rgba(255, 209, 59, 0.18) 0 120px, transparent 121px),
+        radial-gradient(circle at 85% 82%, rgba(0, 159, 227, 0.12) 0 140px, transparent 141px),
+        linear-gradient(180deg, var(--sky-top) 0%, #eefaff 48%, var(--sky-bottom) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bell-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffe36e 0%, var(--dora-yellow) 65%, #f5b700 100%);
+      border: 2.5px solid #2b2118;
+      box-shadow: 0 4px 0 rgba(43, 33, 24, 0.15), inset 0 3px 0 rgba(255, 255, 255, 0.6);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .bell-badge::before {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 4px;
+      background: #2b2118;
+      top: 15px;
+      left: 0;
+      opacity: 0.75;
+    }
+
+    .bell-badge::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2b2118;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .bell-slot {
+      position: absolute;
+      width: 3px;
+      height: 8px;
+      background: #2b2118;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 2px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      color: #0e223d;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .sound-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 119, 179, 0.18);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(15, 52, 96, 0.08);
+      transition: transform 0.15s ease, background 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
+    .sound-btn[aria-pressed="false"] {
+      opacity: 0.65;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      border: 2.5px solid rgba(0, 159, 227, 0.16);
+      padding: 18px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card.shake {
+      animation: cardShake 0.36s ease;
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+      88% { transform: translateX(3px); }
+    }
+
+    /* Condition Meter */
+    .meter {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #f3f7fb;
+      padding: 5px;
+      border-radius: 16px;
+      border: 1.5px solid #e4edf5;
+    }
+
+    .meter-step {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 7px 4px;
+      border-radius: 12px;
+      color: #8294ad;
+      transition: all 0.28s ease;
+      user-select: none;
+    }
+
+    .meter-step.active {
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .meter-step[data-step="0"].active { background: #dc2626; }
+    .meter-step[data-step="1"].active { background: #d97706; }
+    .meter-step[data-step="2"].active { background: #0284c7; }
+    .meter-step[data-step="3"].active { background: #059669; }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      height: 238px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 50% 42%, #ffffff 0%, #f4fbff 64%, #e8f5ff 100%);
+      border: 2px dashed rgba(0, 159, 227, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .pedestal {
+      position: absolute;
+      bottom: 24px;
+      width: 158px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(15, 52, 96, 0.14) 0%, rgba(15, 52, 96, 0.04) 62%, transparent 72%);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .toy-wrap {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 150px;
+      height: 150px;
+      margin-bottom: 10px;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+    }
+
+    .toy-emoji {
+      font-size: 6.2rem;
+      line-height: 1;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.14));
+    }
+
+    /* Condition visual states */
+    .stage[data-condition="0"] .toy-emoji {
+      transform: rotate(-16deg) scale(0.92);
+      filter: grayscale(0.95) brightness(0.76) contrast(0.92) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.2));
+    }
+
+    .stage[data-condition="1"] .toy-emoji {
+      transform: rotate(-5deg) scale(0.96);
+      filter: sepia(0.68) saturate(0.55) brightness(0.88) contrast(0.95) drop-shadow(0 7px 8px rgba(74, 52, 18, 0.22));
+    }
+
+    .stage[data-condition="2"] .toy-emoji {
+      transform: rotate(0deg) scale(1);
+      filter: saturate(1.02) brightness(1) drop-shadow(0 10px 12px rgba(0, 72, 120, 0.16));
+    }
+
+    .stage[data-condition="3"] .toy-emoji {
+      transform: rotate(0deg) scale(1.08);
+      filter: saturate(1.26) brightness(1.07) drop-shadow(0 12px 16px rgba(5, 150, 105, 0.25));
+      animation: toyFloat 2.6s ease-in-out infinite;
+    }
+
+    @keyframes toyFloat {
+      0%, 100% { transform: translateY(0) scale(1.08); }
+      50% { transform: translateY(-7px) scale(1.1); }
+    }
+
+    .toy-wrap.pop {
+      animation: toyPop 0.48s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    @keyframes toyPop {
+      0% { transform: scale(0.72); }
+      55% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    /* Overlay crack / patch / sparkles */
+    .fx-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .broken-mark {
+      position: absolute;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .broken-mark.crack {
+      width: 112px;
+      height: 112px;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%) scale(0.7);
+    }
+
+    .broken-mark.bandage {
+      font-size: 1.9rem;
+      right: 26%;
+      top: 22%;
+      transform: rotate(22deg) scale(0.7);
+    }
+
+    .stage[data-condition="0"] .broken-mark {
+      opacity: 1;
+    }
+
+    .stage[data-condition="0"] .broken-mark.crack {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .stage[data-condition="0"] .broken-mark.bandage {
+      transform: rotate(22deg) scale(1);
+    }
+
+    .old-speck {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(161, 98, 7, 0.35);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .old-speck.s1 { left: 25%; top: 30%; }
+    .old-speck.s2 { right: 24%; top: 44%; width: 5px; height: 5px; }
+    .old-speck.s3 { left: 32%; bottom: 32%; width: 4px; height: 4px; }
+
+    .stage[data-condition="1"] .old-speck {
+      opacity: 1;
+    }
+
+    .sparkle {
+      position: absolute;
+      font-size: 1.35rem;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .sparkle.sp1 { left: 19%; top: 20%; }
+    .sparkle.sp2 { right: 18%; top: 24%; font-size: 1.15rem; }
+    .sparkle.sp3 { right: 22%; bottom: 26%; font-size: 1.25rem; }
+    .sparkle.sp4 { left: 23%; bottom: 28%; font-size: 1.05rem; }
+
+    .stage[data-condition="3"] .sparkle {
+      opacity: 1;
+      animation: twinkle 1.8s ease-in-out infinite;
+    }
+    .stage[data-condition="3"] .sparkle.sp2 { animation-delay: 0.45s; }
+    .stage[data-condition="3"] .sparkle.sp3 { animation-delay: 0.9s; }
+    .stage[data-condition="3"] .sparkle.sp4 { animation-delay: 1.35s; }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.75; }
+      50% { transform: scale(1.22) rotate(18deg); opacity: 1; }
+    }
+
+    /* Condition chip inside stage bottom */
+    .stage-label {
+      position: absolute;
+      bottom: 12px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      transition: background 0.28s ease, color 0.28s ease;
+    }
+
+    .stage[data-condition="0"] .stage-label { background: var(--cond-broken-bg); color: var(--cond-broken); }
+    .stage[data-condition="1"] .stage-label { background: var(--cond-old-bg); color: var(--cond-old); }
+    .stage[data-condition="2"] .stage-label { background: var(--cond-good-bg); color: var(--cond-good); }
+    .stage[data-condition="3"] .stage-label { background: var(--cond-new-bg); color: var(--cond-new); }
+
+    /* Burst particles on reveal */
+    .burst-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .burst-dot {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      font-size: 1.2rem;
+      transform: translate(-50%, -50%);
+      animation: burstOut 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstOut {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15) rotate(var(--rot));
+      }
+    }
+
+    /* THE TIME CLOTH OVERLAY */
+    .cloth-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-115%) scale(0.9) rotate(-8deg);
+    }
+
+    .cloth-sheet {
+      width: 224px;
+      height: 192px;
+      border-radius: 26px 34px 30px 28px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      box-shadow:
+        0 18px 28px rgba(0, 0, 0, 0.24),
+        inset 0 6px 14px rgba(255, 255, 255, 0.35),
+        inset 0 -10px 18px rgba(0, 0, 0, 0.18);
+      border: 4px solid rgba(255, 255, 255, 0.88);
+      overflow: hidden;
+    }
+
+    /* Red Side (Restore / Rewind) */
+    .cloth-overlay.restore .cloth-sheet {
+      background-color: #e63946;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.13) 0 12px, transparent 12px 24px),
+        repeating-linear-gradient(-45deg, rgba(160, 16, 30, 0.16) 0 12px, transparent 12px 24px);
+    }
+
+    /* Blue Side (Make Older / Fast-Forward) */
+    .cloth-overlay.older .cloth-sheet {
+      background-color: #009fe3;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.14) 0 12px, transparent 12px 24px),
+        repeating-linear-gradient(-45deg, rgba(0, 82, 130, 0.18) 0 12px, transparent 12px 24px);
+    }
+
+    /* Fabric fold corners */
+    .cloth-sheet::before,
+    .cloth-sheet::after {
+      content: "";
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      filter: blur(1px);
+    }
+    .cloth-sheet::before { top: -18px; left: -10px; }
+    .cloth-sheet::after { bottom: -20px; right: -12px; }
+
+    /* Center gadget clock dial */
+    .clock-dial {
+      width: 94px;
+      height: 94px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .cloth-overlay.restore .clock-dial { color: var(--dora-red-dark); }
+    .cloth-overlay.older .clock-dial { color: var(--dora-blue-dark); }
+
+    .clock-svg {
+      width: 86px;
+      height: 86px;
+    }
+
+    .progress-arc {
+      stroke-dasharray: 226.2;
+      stroke-dashoffset: 226.2;
+      transform-origin: 50% 50%;
+      transform: rotate(-90deg);
+    }
+
+    .cloth-hand {
+      transform-origin: 45px 45px;
+    }
+
+    .cloth-caption {
+      position: absolute;
+      bottom: 12px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.22);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Cloth state animations */
+    .cloth-overlay.covering {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+    }
+
+    .cloth-overlay.covering .cloth-sheet {
+      animation: clothShimmer 1s ease-in-out infinite;
+    }
+
+    .cloth-overlay.covering.restore .cloth-hand {
+      animation: spinCCW 1s linear 0.2s forwards;
+    }
+
+    .cloth-overlay.covering.older .cloth-hand {
+      animation: spinCW 1s linear 0.2s forwards;
+    }
+
+    .cloth-overlay.covering .progress-arc {
+      animation: fillArc 1s linear 0.2s forwards;
+    }
+
+    .cloth-overlay.lifting {
+      opacity: 0;
+      transform: translateY(-118%) scale(0.92) rotate(7deg);
+      transition: transform 0.28s cubic-bezier(0.55, 0, 0.85, 0.36), opacity 0.24s ease 0.05s;
+    }
+
+    @keyframes clothShimmer {
+      0%, 100% { transform: scale(1) rotate(-1deg); }
+      50% { transform: scale(1.035) rotate(1.2deg); }
+    }
+
+    @keyframes spinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinCCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+
+    @keyframes fillArc {
+      from { stroke-dashoffset: 226.2; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Status Message */
+    .message-box {
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: #f6faff;
+      border: 1.5px solid #e1edf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #2b3f59;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .message-box.limit-new {
+      background: var(--cond-new-bg);
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .message-box.limit-broken {
+      background: var(--cond-broken-bg);
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .message-box.pulse {
+      animation: msgPulse 0.38s ease;
+    }
+
+    @keyframes msgPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.035); }
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 10px 13px;
+      color: #fff;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 68px;
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease, opacity 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-restore {
+      background: linear-gradient(180deg, #ff5b66 0%, var(--dora-red) 100%);
+      box-shadow: 0 5px 0 var(--dora-red-dark), 0 10px 18px rgba(230, 57, 70, 0.24);
+    }
+
+    .btn-older {
+      background: linear-gradient(180deg, #2cb6f5 0%, var(--dora-blue) 100%);
+      box-shadow: 0 5px 0 var(--dora-blue-dark), 0 10px 18px rgba(0, 159, 227, 0.24);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .btn-restore:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--dora-red-dark), 0 4px 10px rgba(230, 57, 70, 0.2);
+    }
+
+    .btn-older:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--dora-blue-dark), 0 4px 10px rgba(0, 159, 227, 0.2);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+      filter: saturate(0.7);
+    }
+
+    .btn.at-limit {
+      opacity: 0.58;
+      filter: saturate(0.5);
+    }
+
+    .btn-main {
+      font-size: 1.03rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      opacity: 0.92;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-reset {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink);
+      background: #f3f7fb;
+      border: 1.5px solid #d7e3ef;
+      box-shadow: 0 3px 0 #d7e3ef;
+      flex-direction: row;
+    }
+
+    .btn-reset:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d7e3ef;
+    }
+
+    /* Toy Picker */
+    .picker-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .picker-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .toy-picker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toy-chip {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      border: 2.5px solid rgba(0, 159, 227, 0.16);
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 1.55rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(15, 52, 96, 0.08);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .toy-chip:active {
+      transform: scale(0.92);
+    }
+
+    .toy-chip.selected {
+      border-color: var(--dora-blue);
+      background: #e9f8ff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 159, 227, 0.2);
+    }
+
+    .toy-chip:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stage[data-condition="3"] .toy-emoji,
+      .stage[data-condition="3"] .sparkle,
+      .cloth-overlay.covering .cloth-sheet {
+        animation: none !important;
+      }
+      .cloth-overlay.covering,
+      .cloth-overlay.lifting,
+      .toy-wrap,
+      .toy-emoji {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .stage { height: 215px; }
+      .toy-emoji { font-size: 5.4rem; }
+      .btn-main { font-size: 0.94rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Time Cloth gadget app">
+    <header class="header">
+      <div class="brand">
+        <div class="bell-badge" aria-hidden="true">
+          <span class="bell-slot"></span>
+        </div>
+        <div class="title-group">
+          <h1>Time Cloth</h1>
+          <p>Doraemon’s 22nd-Century Gadget</p>
+        </div>
+      </div>
+      <button
+        id="soundToggle"
+        class="sound-btn"
+        type="button"
+        aria-label="Toggle sound effects"
+        aria-pressed="true"
+        title="Toggle sound"
+      >🔊</button>
+    </header>
+
+    <section id="mainCard" class="card">
+      <!-- Condition Progress Meter -->
+      <div class="meter" role="list" aria-label="Toy condition scale">
+        <div class="meter-step" data-step="0" role="listitem">Broken</div>
+        <div class="meter-step" data-step="1" role="listitem">Old</div>
+        <div class="meter-step" data-step="2" role="listitem">Good</div>
+        <div class="meter-step" data-step="3" role="listitem">New</div>
+      </div>
+
+      <!-- Main Toy Stage -->
+      <div id="stage" class="stage" data-condition="1">
+        <div class="fx-overlay" aria-hidden="true">
+          <!-- Broken cracks -->
+          <svg class="broken-mark crack" viewBox="0 0 100 100" fill="none">
+            <path d="M52 10 L44 36 L60 46 L40 72 L48 92" stroke="#3b2f2f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M44 36 L26 42" stroke="#3b2f2f" stroke-width="3" stroke-linecap="round"/>
+            <path d="M56 48 L76 58" stroke="#3b2f2f" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span class="broken-mark bandage">🩹</span>
+
+          <!-- Old dust specks -->
+          <span class="old-speck s1"></span>
+          <span class="old-speck s2"></span>
+          <span class="old-speck s3"></span>
+
+          <!-- New sparkles -->
+          <span class="sparkle sp1">✨</span>
+          <span class="sparkle sp2">⭐</span>
+          <span class="sparkle sp3">✨</span>
+          <span class="sparkle sp4">💫</span>
+        </div>
+
+        <div id="toyWrap" class="toy-wrap">
+          <span id="toyEmoji" class="toy-emoji" role="img" aria-label="Teddy bear toy">🧸</span>
+        </div>
+
+        <div class="pedestal" aria-hidden="true"></div>
+
+        <div id="stageLabel" class="stage-label" aria-live="polite">
+          <span id="condEmoji">🕰️</span>
+          <span id="condText">Old</span>
+        </div>
+
+        <div id="burstLayer" class="burst-layer" aria-hidden="true"></div>
+
+        <!-- The Time Cloth Overlay -->
+        <div id="clothOverlay" class="cloth-overlay" aria-hidden="true">
+          <div class="cloth-sheet">
+            <div class="clock-dial">
+              <svg class="clock-svg" viewBox="0 0 90 90">
+                <circle cx="45" cy="45" r="36" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="6"/>
+                <circle id="progressArc" class="progress-arc" cx="45" cy="45" r="36" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                <!-- Hour tick marks -->
+                <line x1="45" y1="15" x2="45" y2="20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="45" y1="70" x2="45" y2="75" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="15" y1="45" x2="20" y2="45" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="70" y1="45" x2="75" y2="45" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Spinning clock hand -->
+                <g class="cloth-hand">
+                  <line x1="45" y1="45" x2="45" y2="22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                </g>
+                <circle cx="45" cy="45" r="4.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <span id="clothCaption" class="cloth-caption">Rewinding...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Message -->
+      <div id="messageBox" class="message-box" role="status" aria-live="polite">
+        This toy is looking old. Wrap it in the Time Cloth!
+      </div>
+
+      <!-- Buttons -->
+      <div class="actions">
+        <button id="restoreBtn" class="btn btn-restore" type="button">
+          <span class="btn-main">⏪ Restore</span>
+          <span class="btn-sub">Red side · 1 step newer</span>
+        </button>
+        <button id="olderBtn" class="btn btn-older" type="button">
+          <span class="btn-main">⏩ Make Older</span>
+          <span class="btn-sub">Blue side · 1 step older</span>
+        </button>
+      </div>
+      <button id="resetBtn" class="btn btn-reset" type="button">Reset</button>
+    </section>
+
+    <!-- Toy Picker -->
+    <div class="picker-wrap">
+      <span class="picker-label">Pick a Toy</span>
+      <div class="toy-picker" id="toyPicker" role="group" aria-label="Choose a toy">
+        <button class="toy-chip selected" type="button" data-emoji="🧸" data-name="teddy bear" aria-label="Teddy bear">🧸</button>
+        <button class="toy-chip" type="button" data-emoji="🤖" data-name="robot" aria-label="Robot">🤖</button>
+        <button class="toy-chip" type="button" data-emoji="🚗" data-name="toy car" aria-label="Toy car">🚗</button>
+        <button class="toy-chip" type="button" data-emoji="🚀" data-name="rocket" aria-label="Rocket">🚀</button>
+        <button class="toy-chip" type="button" data-emoji="🎮" data-name="gamepad" aria-label="Gamepad">🎮</button>
+      </div>
+    </div>
+
+    <p class="footer-note">Red side turns back time · Blue side speeds up time</p>
+  </main>
+
+  <script>
+    (() => {
+      const CONDITIONS = [
+        {
+          name: "Broken",
+          emoji: "🩹",
+          desc: "It’s completely broken! Time can’t wear it down any further.",
+          limitClass: "limit-broken"
+        },
+        {
+          name: "Old",
+          emoji: "🕰️",
+          desc: "This toy is looking old and dusty. Wrap it in the Time Cloth!",
+          limitClass: ""
+        },
+        {
+          name: "Good",
+          emoji: "👍",
+          desc: "In good shape! Clean, sturdy, and ready to play.",
+          limitClass: ""
+        },
+        {
+          name: "New",
+          emoji: "✨",
+          desc: "Sparkling brand new! The Time Cloth can’t make it any newer.",
+          limitClass: "limit-new"
+        }
+      ];
+
+      const COVER_DURATION_MS = 1000;
+      const DROP_DURATION_MS = 220;
+      const LIFT_DURATION_MS = 300;
+
+      // Start at "Old" (index 1)
+      let conditionIndex = 1;
+      let currentToyName = "teddy bear";
+      let isAnimating = false;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      const mainCard = document.getElementById("mainCard");
+      const stage = document.getElementById("stage");
+      const toyWrap = document.getElementById("toyWrap");
+      const toyEmoji = document.getElementById("toyEmoji");
+      const condEmoji = document.getElementById("condEmoji");
+      const condText = document.getElementById("condText");
+      const messageBox = document.getElementById("messageBox");
+      const clothOverlay = document.getElementById("clothOverlay");
+      const clothCaption = document.getElementById("clothCaption");
+      const burstLayer = document.getElementById("burstLayer");
+      const restoreBtn = document.getElementById("restoreBtn");
+      const olderBtn = document.getElementById("olderBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const soundToggle = document.getElementById("soundToggle");
+      const meterSteps = Array.from(document.querySelectorAll(".meter-step"));
+      const toyChips = Array.from(document.querySelectorAll(".toy-chip"));
+
+      function getAudioContext() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, startOffset, duration, type = "sine", volume = 0.08) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playClothTicks(direction) {
+        const freqs = direction === "restore"
+          ? [523, 587, 659, 784]
+          : [523, 494, 440, 392];
+        freqs.forEach((f, i) => playTone(f, i * 0.24, 0.16, "triangle", 0.06));
+      }
+
+      function playRevealChime(direction) {
+        if (direction === "restore") {
+          playTone(659, 0, 0.18, "sine", 0.09);
+          playTone(880, 0.08, 0.28, "sine", 0.09);
+        } else {
+          playTone(392, 0, 0.18, "triangle", 0.08);
+          playTone(294, 0.09, 0.28, "triangle", 0.08);
+        }
+      }
+
+      function playLimitBump() {
+        playTone(220, 0, 0.12, "square", 0.035);
+        playTone(196, 0.08, 0.14, "square", 0.035);
+      }
+
+      function setMessage(text, limitClass = "", pulse = false) {
+        messageBox.textContent = text;
+        messageBox.className = "message-box";
+        if (limitClass) messageBox.classList.add(limitClass);
+        if (pulse) {
+          void messageBox.offsetWidth;
+          messageBox.classList.add("pulse");
+        }
+      }
+
+      function updateUI(animatePop = false) {
+        const info = CONDITIONS[conditionIndex];
+        stage.dataset.condition = String(conditionIndex);
+        condEmoji.textContent = info.emoji;
+        condText.textContent = info.name;
+        toyEmoji.setAttribute("aria-label", `${info.name} ${currentToyName}`);
+
+        meterSteps.forEach((step, idx) => {
+          const active = idx === conditionIndex;
+          step.classList.toggle("active", active);
+          if (active) step.setAttribute("aria-current", "step");
+          else step.removeAttribute("aria-current");
+        });
+
+        restoreBtn.classList.toggle("at-limit", conditionIndex === CONDITIONS.length - 1);
+        olderBtn.classList.toggle("at-limit", conditionIndex === 0);
+
+        if (animatePop) {
+          toyWrap.classList.remove("pop");
+          void toyWrap.offsetWidth;
+          toyWrap.classList.add("pop");
+        }
+      }
+
+      function spawnBurst(direction) {
+        burstLayer.innerHTML = "";
+        const symbols = direction === "restore"
+          ? ["✨", "⭐", "💫", "✨", "🌟", "✨"]
+          : ["💨", "🍂", "🕰️", "💨", "⚙️", "🍂"];
+
+        const angles = [-145, -90, -35, 25, 110, 155];
+        angles.forEach((deg, idx) => {
+          const rad = (deg * Math.PI) / 180;
+          const dist = 76 + (idx % 2) * 18;
+          const el = document.createElement("span");
+          el.className = "burst-dot";
+          el.textContent = symbols[idx];
+          el.style.setProperty("--tx", `${Math.round(Math.cos(rad) * dist)}px`);
+          el.style.setProperty("--ty", `${Math.round(Math.sin(rad) * dist)}px`);
+          el.style.setProperty("--rot", `${(idx % 2 === 0 ? 1 : -1) * 35}deg`);
+          burstLayer.appendChild(el);
+        });
+
+        setTimeout(() => {
+          burstLayer.innerHTML = "";
+        }, 700);
+      }
+
+      function setControlsDisabled(disabled) {
+        restoreBtn.disabled = disabled;
+        olderBtn.disabled = disabled;
+        resetBtn.disabled = disabled;
+        toyChips.forEach((chip) => {
+          chip.disabled = disabled;
+        });
+      }
+
+      function triggerLimitFeedback(isNewLimit) {
+        playLimitBump();
+        mainCard.classList.remove("shake");
+        void mainCard.offsetWidth;
+        mainCard.classList.add("shake");
+
+        if (isNewLimit) {
+          setMessage("✨ Stop! This toy is already New — it can’t be restored further.", "limit-new", true);
+        } else {
+          setMessage("🩹 Stop! This toy is already Broken — it can’t get any older.", "limit-broken", true);
+        }
+      }
+
+      function useTimeCloth(direction) {
+        if (isAnimating) return;
+
+        if (direction === "restore" && conditionIndex >= CONDITIONS.length - 1) {
+          triggerLimitFeedback(true);
+          return;
+        }
+        if (direction === "older" && conditionIndex <= 0) {
+          triggerLimitFeedback(false);
+          return;
+        }
+
+        isAnimating = true;
+        setControlsDisabled(true);
+
+        const nextIndex = direction === "restore" ? conditionIndex + 1 : conditionIndex - 1;
+        const caption = direction === "restore" ? "Rewinding time…" : "Fast-forwarding…";
+        clothCaption.textContent = caption;
+        setMessage(
+          direction === "restore"
+            ? "⏪ Covering with the red side of the Time Cloth…"
+            : "⏩ Covering with the blue side of the Time Cloth…"
+        );
+
+        // Reset cloth classes cleanly before swooping down
+        clothOverlay.className = `cloth-overlay ${direction}`;
+        void clothOverlay.offsetWidth;
+        clothOverlay.classList.add("covering");
+
+        playClothTicks(direction);
+
+        // After swooping on, hold covering for a full 1 second (1000ms)
+        setTimeout(() => {
+          conditionIndex = nextIndex;
+          updateUI(true);
+          spawnBurst(direction);
+          playRevealChime(direction);
+
+          clothOverlay.classList.remove("covering");
+          clothOverlay.classList.add("lifting");
+
+          const info = CONDITIONS[conditionIndex];
+          if (conditionIndex === CONDITIONS.length - 1) {
+            setMessage(info.desc, "limit-new", true);
+          } else if (conditionIndex === 0) {
+            setMessage(info.desc, "limit-broken", true);
+          } else {
+            const actionVerb = direction === "restore" ? "Restored" : "Aged";
+            setMessage(`${actionVerb} to ${info.name}! ${info.desc}`, "", true);
+          }
+
+          setTimeout(() => {
+            clothOverlay.className = "cloth-overlay";
+            isAnimating = false;
+            setControlsDisabled(false);
+          }, LIFT_DURATION_MS);
+        }, DROP_DURATION_MS + COVER_DURATION_MS);
+      }
+
+      restoreBtn.addEventListener("click", () => useTimeCloth("restore"));
+      olderBtn.addEventListener("click", () => useTimeCloth("older"));
+      resetBtn.addEventListener("click", () => {
+        if (isAnimating) return;
+        conditionIndex = 1;
+        updateUI(true);
+        setMessage("");
+      });
+
+      soundToggle.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+        soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
+        if (soundEnabled) playTone(660, 0, 0.1, "sine", 0.06);
+      });
+
+      toyChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          if (isAnimating) return;
+          toyChips.forEach((c) => c.classList.remove("selected"));
+          chip.classList.add("selected");
+          toyEmoji.textContent = chip.dataset.emoji;
+          currentToyName = chip.dataset.name;
+          updateUI(true);
+          playTone(587, 0, 0.09, "triangle", 0.05);
+        });
+      });
+
+      // Initialize at Old
+      updateUI(false);
+      setMessage(CONDITIONS[conditionIndex].desc);
+    })();
+  </script>
+</body>
+</html>
